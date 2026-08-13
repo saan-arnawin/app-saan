@@ -1,1 +1,792 @@
-<h1>Caddy is running</h1>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ท่องเที่ยวกลางคืน</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+ 
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+            color: #e8e6f0;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            font-size: 16px;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* พื้นหลังกาแล็กซี่ */
+        .galaxy-bg {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: radial-gradient(ellipse at 45% 35%, rgba(100, 50, 150, 0.4) 0%, rgba(30, 20, 80, 0.6) 20%, rgba(10, 5, 30, 1) 50%, #000000 100%),
+                        radial-gradient(ellipse at 40% 30%, rgba(80, 100, 200, 0.2) 0%, transparent 40%),
+                        linear-gradient(135deg, #0a0510 0%, #1a0a2e 25%, #16213e 50%, #0f0a1a 100%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* เอฟเฟคเมฆเนบิวลา */
+        .nebula {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+            background: 
+                radial-gradient(ellipse 600px 400px at 40% 30%, rgba(150, 80, 200, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse 800px 300px at 50% 40%, rgba(80, 120, 200, 0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 400px 500px at 30% 50%, rgba(200, 100, 150, 0.08) 0%, transparent 50%);
+            filter: blur(40px);
+        }
+
+        /* ดาวคงที่ */
+        .starfield {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* แสงที่ตามเมาส์ */
+        .cursor-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(160, 140, 255, 0.16) 0%, rgba(106, 183, 255, 0.08) 35%, transparent 70%);
+            pointer-events: none;
+            z-index: 3;
+            transform: translate(-50%, -50%);
+            will-change: transform;
+            transition: opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .cursor-glow.active {
+            opacity: 1;
+        }
+
+        .glow-star {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffffff 0%, rgba(255, 255, 255, 0.3) 100%);
+            animation: glow-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% {
+                opacity: 0.6;
+                box-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+            }
+            50% {
+                opacity: 1;
+                box-shadow: 0 0 20px currentColor, 0 0 40px currentColor, 0 0 60px currentColor;
+            }
+        }
+
+        .small-star {
+            position: absolute;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+            animation: twinkle 4s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .falling-star {
+            position: absolute;
+            border-radius: 50%;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { opacity: 0; transform: translateY(-100px) scale(1); }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(100vh) scale(0.1); }
+        }
+ 
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 3;
+        }
+ 
+        header {
+            background: rgba(20, 12, 35, 0.7);
+            padding: 20px 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+            margin-bottom: 0;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+ 
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+        }
+ 
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6ab7ff, #b98cff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+ 
+        nav a {
+            margin-left: 30px;
+            text-decoration: none;
+            color: #cfcbe0;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+ 
+        nav a:hover {
+            color: #b98cff;
+        }
+ 
+        .banner {
+            height: 500px;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 60px;
+            position: relative;
+            margin-bottom: 40px;
+            margin-top: 20px;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        .banner-scene {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+ 
+        .banner-content {
+            background: rgba(20, 12, 35, 0.72);
+            padding: 50px;
+            border-radius: 12px;
+            max-width: 450px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+ 
+        .banner-content h1 {
+            font-size: 36px;
+            background: linear-gradient(135deg, #6ab7ff, #b98cff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+ 
+        .underline {
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #ffd700, #ff6bb6);
+            margin-bottom: 25px;
+            border-radius: 2px;
+        }
+ 
+        .banner-list {
+            list-style: none;
+        }
+ 
+        .banner-list li {
+            padding: 12px 0;
+            color: #cfcbe0;
+            font-size: 15px;
+            position: relative;
+            padding-left: 25px;
+            transition: color 0.3s;
+        }
+
+        .banner-list li:hover {
+            color: #6ab7ff;
+        }
+ 
+        .banner-list li:before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6ab7ff, #b98cff);
+            transform: translateY(-50%);
+        }
+ 
+        .breadcrumb {
+            padding: 30px 0 20px;
+            font-size: 14px;
+            color: #8f8aa8;
+        }
+ 
+        .breadcrumb a {
+            color: #6ab7ff;
+            text-decoration: none;
+            margin: 0 10px;
+            transition: color 0.3s;
+        }
+ 
+        .breadcrumb a:hover {
+            color: #b98cff;
+        }
+ 
+        .breadcrumb .active {
+            color: #b98cff;
+            font-weight: 600;
+        }
+ 
+        .intro-section {
+            background: rgba(20, 12, 35, 0.65);
+            padding: 45px;
+            border-radius: 12px;
+            margin-bottom: 50px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            line-height: 1.8;
+            color: #cfcbe0;
+            font-size: 15px;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+ 
+        .attractions-title {
+            font-size: 32px;
+            background: linear-gradient(135deg, #6ab7ff, #b98cff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 60px 0 40px 0;
+            font-weight: 700;
+        }
+ 
+        .attractions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+ 
+        .attraction-card {
+            background: rgba(20, 12, 35, 0.65);
+            border-radius: 12px;
+            padding: 0 0 35px 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 160px;
+            display: block;
+            background: linear-gradient(180deg, rgba(10, 6, 20, 0.4), rgba(10, 6, 20, 0.75));
+        }
+
+        .card-image svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .attraction-card .card-body {
+            padding: 25px 35px 0 35px;
+        }
+
+        .attraction-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #6ab7ff, #b98cff);
+        }
+ 
+        .attraction-card:hover {
+            box-shadow: 0 12px 40px rgba(106, 183, 255, 0.25);
+            transform: translateY(-8px);
+            border-color: rgba(185, 140, 255, 0.35);
+        }
+ 
+        .attraction-card h3 {
+            font-size: 20px;
+            background: linear-gradient(135deg, #6ab7ff, #b98cff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+ 
+        .attraction-card p {
+            color: #b8b3cc;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+ 
+        .attraction-card .details {
+            background: linear-gradient(135deg, rgba(106, 183, 255, 0.08), rgba(185, 140, 255, 0.08));
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #cfcbe0;
+            border-left: 3px solid #6ab7ff;
+        }
+ 
+        .details-label {
+            color: #6ab7ff;
+            font-weight: 600;
+            display: inline;
+        }
+ 
+        footer {
+            background: rgba(20, 12, 35, 0.75);
+            padding: 45px;
+            text-align: center;
+            color: #b8b3cc;
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin-top: 60px;
+            backdrop-filter: blur(12px);
+        }
+ 
+        .footer-note {
+            background: linear-gradient(135deg, #6ab7ff, #b98cff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+ 
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                padding: 20px;
+            }
+ 
+            nav {
+                display: none;
+            }
+ 
+            .banner {
+                height: 350px;
+                padding: 20px;
+            }
+ 
+            .banner-content {
+                max-width: 100%;
+                padding: 30px;
+            }
+ 
+            .banner-content h1 {
+                font-size: 28px;
+            }
+ 
+            .attractions-grid {
+                grid-template-columns: 1fr;
+            }
+ 
+            .intro-section {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+ 
+<div class="galaxy-bg"></div>
+<div class="nebula"></div>
+<div class="starfield" id="starfield"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+ 
+<header>
+    <div class="header-content">
+        <div class="logo">สำนักท่องเที่ยว</div>
+        <nav>
+            <a href="#home">หน้าหลัก</a>
+            <a href="#attractions">แหล่งท่องเที่ยว</a>
+            <a href="#nightlife">กิจกรรมกลางคืน</a>
+            <a href="#guide">คู่มือท่องเที่ยว</a>
+        </nav>
+    </div>
+</header>
+ 
+<div class="container">
+    <div class="banner">
+        <div class="banner-content">
+            <h1>ท้องฟ้ากลางคืน</h1>
+            <div class="underline"></div>
+            <ul class="banner-list">
+                <li>อุทยานดาวศาสตร์</li>
+                <li>ตลาดกลางคืน</li>
+                <li>ภูเขาชมธรรมชาติ</li>
+            </ul>
+        </div>
+    </div>
+ 
+    <div class="breadcrumb">
+        <a href="#home">หน้าหลัก</a>
+        <span>&gt;</span>
+        <a href="#attractions">ท่องเที่ยว</a>
+        <span>&gt;</span>
+        <span class="active">ท้องฟ้ากลางคืน</span>
+    </div>
+ 
+    <div class="intro-section">
+        <p>ท้องฟ้ากลางคืนเป็นเวลาที่สวยงามสำหรับการท่องเที่ยว เมื่อดวงดาวกระพริบในท้องฟ้า แสงดาวตกเคลื่อนตัวข้ามท้องฟ้า และบรรยากาศสุขสงบนับล้านดาวโลกไป มี หลากหลายสถานที่ที่น่าเยี่ยมชมในเวลากลางคืน ตั้งแต่อุทยานดาวศาสตร์ที่เปิดให้ชมดาวและศึกษาจักรวาล ไปจนถึงตลาดกลางคืนที่เต็มไปด้วยแสงสีสัน อาหารอร่อย และวัฒนธรรมท้องถิ่น</p>
+    </div>
+ 
+    <h2 class="attractions-title" id="attractions">แหล่งท่องเที่ยวที่แนะนำ</h2>
+ 
+    <div class="attractions-grid">
+        <div class="attraction-card">
+            <div class="card-image">
+                <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="160" fill="#150c26"/>
+                    <circle cx="60" cy="30" r="1.5" fill="#fff" opacity="0.8"/>
+                    <circle cx="120" cy="18" r="1" fill="#fff" opacity="0.6"/>
+                    <circle cx="200" cy="25" r="1.5" fill="#fff" opacity="0.7"/>
+                    <circle cx="260" cy="15" r="1" fill="#fff" opacity="0.5"/>
+                    <circle cx="330" cy="35" r="1.5" fill="#fff" opacity="0.8"/>
+                    <circle cx="370" cy="20" r="1" fill="#fff" opacity="0.6"/>
+                    <circle cx="90" cy="50" r="1" fill="#fff" opacity="0.4"/>
+                    <circle cx="280" cy="45" r="1.2" fill="#fff" opacity="0.5"/>
+                    <ellipse cx="330" cy="45" rx="26" ry="26" fill="#e8d9ff" opacity="0.9"/>
+                    <path d="M0 160 L0 130 Q200 105 400 130 L400 160 Z" fill="#1c1230"/>
+                    <path d="M150 130 L200 60 L250 130 Z" fill="#0f0a1a"/>
+                    <circle cx="200" cy="60" r="14" fill="#0f0a1a" stroke="#6ab7ff" stroke-width="1.5"/>
+                    <line x1="200" y1="60" x2="200" y2="30" stroke="#6ab7ff" stroke-width="2"/>
+                    <rect x="180" y="122" width="40" height="8" rx="2" fill="#241a3d"/>
+                </svg>
+            </div>
+            <div class="card-body">
+            <h3>อุทยานดาวศาสตร์</h3>
+            <p>สถานที่ที่เหมาะสมที่สุดสำหรับการชมดาวและศึกษาเกี่ยวกับจักรวาล มีอุปกรณ์สังเกตการณ์ที่ทันสมัยและมืออาชีพให้คำแนะนำ</p>
+            <div class="details">
+                <span class="details-label">เวลาเปิด:</span> เที่ยงคืน - ตี<br>
+                <span class="details-label">สำหรับ:</span> ครอบครัว, ผู้ที่สนใจดาราศาสตร์
+            </div>
+            </div>
+        </div>
+ 
+        <div class="attraction-card">
+            <div class="card-image">
+                <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="160" fill="#1a0f2e"/>
+                    <circle cx="350" cy="30" r="1.5" fill="#fff" opacity="0.7"/>
+                    <circle cx="60" cy="20" r="1" fill="#fff" opacity="0.6"/>
+                    <circle cx="150" cy="15" r="1.2" fill="#fff" opacity="0.5"/>
+                    <path d="M0 160 L0 100 L400 100 L400 160 Z" fill="#241536"/>
+                    <rect x="30" y="70" width="55" height="35" rx="3" fill="#2e1a45"/>
+                    <path d="M25 70 L60 45 L95 70 Z" fill="#ff8fb3"/>
+                    <rect x="115" y="65" width="55" height="40" rx="3" fill="#2e1a45"/>
+                    <path d="M110 65 L145 40 L180 65 Z" fill="#ffd27a"/>
+                    <rect x="200" y="72" width="55" height="33" rx="3" fill="#2e1a45"/>
+                    <path d="M195 72 L230 47 L265 72 Z" fill="#7ad9ff"/>
+                    <rect x="285" y="68" width="55" height="37" rx="3" fill="#2e1a45"/>
+                    <path d="M280 68 L315 43 L350 68 Z" fill="#c58fff"/>
+                    <circle cx="60" cy="55" r="6" fill="#ffd27a" opacity="0.9"/>
+                    <circle cx="145" cy="50" r="6" fill="#ff8fb3" opacity="0.9"/>
+                    <circle cx="230" cy="57" r="6" fill="#7ad9ff" opacity="0.9"/>
+                    <circle cx="315" cy="53" r="6" fill="#c58fff" opacity="0.9"/>
+                </svg>
+            </div>
+            <div class="card-body">
+            <h3>ตลาดกลางคืน</h3>
+            <p>บรรยากาศที่แสงสีสันสวยงาม มีร้านอาหารนานาชนิด ของสะสม และกิจกรรมบันเทิง ที่เต็มไปด้วยความชีวิตชีวา</p>
+            <div class="details">
+                <span class="details-label">เวลาเปิด:</span> 18:00 - 23:30 น.<br>
+                <span class="details-label">สำหรับ:</span> กลุ่มเพื่อน, คู่บ่าว-สาว
+            </div>
+            </div>
+        </div>
+ 
+        <div class="attraction-card">
+            <div class="card-image">
+                <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="160" fill="#100a1e"/>
+                    <circle cx="330" cy="35" r="20" fill="#e8d9ff" opacity="0.9"/>
+                    <circle cx="50" cy="20" r="1.5" fill="#fff" opacity="0.7"/>
+                    <circle cx="120" cy="30" r="1" fill="#fff" opacity="0.5"/>
+                    <circle cx="220" cy="18" r="1.2" fill="#fff" opacity="0.6"/>
+                    <circle cx="260" cy="60" r="1" fill="#fff" opacity="0.4"/>
+                    <path d="M0 160 L0 110 L90 40 L160 100 L230 30 L300 95 L400 60 L400 160 Z" fill="#241a3d"/>
+                    <path d="M0 160 L0 130 L110 75 L190 130 L260 70 L340 120 L400 100 L400 160 Z" fill="#1a1230"/>
+                    <path d="M90 40 L100 55 L80 55 Z" fill="#3a2a5c" opacity="0.8"/>
+                    <path d="M230 30 L242 48 L218 48 Z" fill="#3a2a5c" opacity="0.8"/>
+                </svg>
+            </div>
+            <div class="card-body">
+            <h3>ภูเขาชมธรรมชาติ</h3>
+            <p>ปีนเขาในเวลากลางคืนเพื่อชมท้องฟ้าเต็มไปด้วยดาว และมองเห็นแสงเมืองจากด้านล่างจากความสูง</p>
+            <div class="details">
+                <span class="details-label">เวลาเหมาะสม:</span> ก่อนพระอาทิตย์ลับ - เที่ยงคืน<br>
+                <span class="details-label">สำหรับ:</span> นักเดินป่า, ช่างภาพ
+            </div>
+            </div>
+        </div>
+ 
+        <div class="attraction-card">
+            <div class="card-image">
+                <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="160" fill="#0f0c22"/>
+                    <circle cx="70" cy="35" r="24" fill="#ffe9b0" opacity="0.9"/>
+                    <circle cx="200" cy="20" r="1.2" fill="#fff" opacity="0.6"/>
+                    <circle cx="280" cy="30" r="1" fill="#fff" opacity="0.5"/>
+                    <circle cx="340" cy="45" r="1.4" fill="#fff" opacity="0.7"/>
+                    <path d="M0 90 Q100 75 200 90 T400 90 L400 110 Q300 95 200 110 T0 110 Z" fill="#2a3f6b" opacity="0.6"/>
+                    <path d="M0 115 Q100 100 200 115 T400 115 L400 135 Q300 120 200 135 T0 135 Z" fill="#223458" opacity="0.7"/>
+                    <path d="M0 160 L0 138 Q200 128 400 138 L400 160 Z" fill="#d8c9a3" opacity="0.3"/>
+                </svg>
+            </div>
+            <div class="card-body">
+            <h3>ชายหาดหลังพระอาทิตย์ตก</h3>
+            <p>เดินเท้าบนทราย ฟังเสียงคลื่น และนับดาวบนท้องฟ้าที่ปลายทะเล พร้อมอากาศสดชื่นและสภาวะอากาศที่มีความสุขสงบ</p>
+            <div class="details">
+                <span class="details-label">เวลาเปิด:</span> 19:00 - 23:00 น.<br>
+                <span class="details-label">สำหรับ:</span> คู่บ่าว-สาว, ครอบครัว
+            </div>
+            </div>
+        </div>
+ 
+        <div class="attraction-card">
+            <div class="card-image">
+                <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="160" fill="#150c26"/>
+                    <path d="M0 0 L60 160 L340 160 L400 0 Z" fill="#241536" opacity="0.5"/>
+                    <path d="M180 30 L220 30 L220 130 L180 130 Z" fill="#0f0a1a"/>
+                    <circle cx="130" cy="60" r="20" fill="none" stroke="#ff8fb3" stroke-width="2" opacity="0.7"/>
+                    <circle cx="270" cy="45" r="26" fill="none" stroke="#6ab7ff" stroke-width="2" opacity="0.7"/>
+                    <circle cx="90" cy="100" r="14" fill="none" stroke="#c58fff" stroke-width="2" opacity="0.6"/>
+                    <path d="M150 100 q6 -14 12 0 q6 14 12 0" stroke="#ffd27a" stroke-width="2" fill="none" opacity="0.8"/>
+                    <path d="M230 90 q6 -14 12 0 q6 14 12 0" stroke="#ffd27a" stroke-width="2" fill="none" opacity="0.8"/>
+                    <rect x="0" y="140" width="400" height="20" fill="#1c1230"/>
+                </svg>
+            </div>
+            <div class="card-body">
+            <h3>การแสดงดนตรีสด</h3>
+            <p>ดื่มด่ำกับเพลงสดใหม่จากศิลปินชั้นนำ ในบรรยากาศกลางคืนอบอวลไปด้วยเสน่ห์และศิลปะ</p>
+            <div class="details">
+                <span class="details-label">เวลาแสดง:</span> 20:00 - 23:00 น.<br>
+                <span class="details-label">สำหรับ:</span> คนรักดนตรี, กลุ่มเพื่อน
+            </div>
+            </div>
+        </div>
+ 
+        <div class="attraction-card">
+            <div class="card-image">
+                <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="400" height="160" fill="#0d0918"/>
+                    <circle cx="60" cy="25" r="1.2" fill="#fff" opacity="0.6"/>
+                    <circle cx="150" cy="15" r="1" fill="#fff" opacity="0.5"/>
+                    <circle cx="250" cy="20" r="1.3" fill="#fff" opacity="0.6"/>
+                    <circle cx="340" cy="30" r="1" fill="#fff" opacity="0.5"/>
+                    <rect x="20" y="70" width="35" height="90" fill="#1c1230"/>
+                    <rect x="70" y="50" width="45" height="110" fill="#241536"/>
+                    <rect x="130" y="85" width="30" height="75" fill="#1c1230"/>
+                    <rect x="175" y="35" width="50" height="125" fill="#2a1a45"/>
+                    <rect x="240" y="65" width="35" height="95" fill="#1c1230"/>
+                    <rect x="290" y="45" width="45" height="115" fill="#241536"/>
+                    <rect x="350" y="80" width="30" height="80" fill="#1c1230"/>
+                    <rect x="27" y="80" width="6" height="6" fill="#ffd27a" opacity="0.8"/>
+                    <rect x="42" y="95" width="6" height="6" fill="#7ad9ff" opacity="0.7"/>
+                    <rect x="80" y="65" width="6" height="6" fill="#ffd27a" opacity="0.8"/>
+                    <rect x="95" y="90" width="6" height="6" fill="#ff8fb3" opacity="0.7"/>
+                    <rect x="185" y="55" width="6" height="6" fill="#7ad9ff" opacity="0.8"/>
+                    <rect x="205" y="75" width="6" height="6" fill="#ffd27a" opacity="0.7"/>
+                    <rect x="250" y="80" width="6" height="6" fill="#c58fff" opacity="0.8"/>
+                    <rect x="300" y="60" width="6" height="6" fill="#ffd27a" opacity="0.7"/>
+                    <rect x="315" y="90" width="6" height="6" fill="#7ad9ff" opacity="0.8"/>
+                </svg>
+            </div>
+            <div class="card-body">
+            <h3>ระเบียงชมวิวบน</h3>
+            <p>นั่งจิบเครื่องดื่มร้อน ชมแสงเมืองจากความสูง และชมดาวมากมายเหนือศีรษะในบรรยากาศเรียบง่ายแต่มีคุณภาพ</p>
+            <div class="details">
+                <span class="details-label">เวลาเปิด:</span> 20:00 - 02:00 น.<br>
+                <span class="details-label">สำหรับ:</span> คู่ที่ต้องการความเงียบสงบ
+            </div>
+            </div>
+        </div>
+    </div>
+ 
+</div>
+ 
+<footer>
+    <p class="footer-note">ข้อแนะนำ</p>
+    <p>โปรดให้ความสำคัญต่อการสังเกตการณ์เวลาสถานที่ท่องเที่ยว ตรวจสอบสภาพอากาศ และเตรียมการที่เพียงพอสำหรับความปลอดภัยเมื่อท่องเที่ยวกลางคืน</p>
+</footer>
+ 
+<script>
+    const starfield = document.getElementById('starfield');
+
+    const starColors = [
+        { color: '#ffffff', size: 'small' },
+        { color: '#ffffdd', size: 'small' },
+        { color: '#ffccdd', size: 'small' },
+        { color: '#ccddff', size: 'small' },
+        { color: '#ddffcc', size: 'small' },
+        { color: '#ffeeaa', size: 'large' },
+        { color: '#ffffff', size: 'large' },
+    ];
+
+    function createGlowStar() {
+        const star = document.createElement('div');
+        star.className = 'glow-star';
+        
+        const size = Math.random() * 6 + 3;
+        const leftPosition = Math.random() * 100;
+        const topPosition = Math.random() * 70;
+        const color = starColors[Math.floor(Math.random() * starColors.length)];
+        const duration = Math.random() * 4 + 3;
+
+        star.style.left = leftPosition + '%';
+        star.style.top = topPosition + '%';
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.color = color.color;
+        star.style.animationDuration = duration + 's';
+        star.style.boxShadow = `0 0 ${size * 2}px ${color.color}, 0 0 ${size * 4}px ${color.color}`;
+
+        starfield.appendChild(star);
+    }
+
+    function createSmallStar() {
+        const star = document.createElement('div');
+        star.className = 'small-star';
+        
+        const size = Math.random() * 1.5 + 0.5;
+        const leftPosition = Math.random() * 100;
+        const topPosition = Math.random() * 80;
+        const color = starColors[Math.floor(Math.random() * starColors.length)];
+        const duration = Math.random() * 3 + 2;
+
+        star.style.left = leftPosition + '%';
+        star.style.top = topPosition + '%';
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.background = color.color;
+        star.style.animationDuration = duration + 's';
+
+        starfield.appendChild(star);
+    }
+
+    function createFallingStar() {
+        const star = document.createElement('div');
+        star.className = 'falling-star';
+        
+        const size = Math.random() * 2.5 + 1;
+        const leftPosition = Math.random() * 100;
+        const duration = Math.random() * 6 + 5;
+        const delay = Math.random() * 2;
+        const color = starColors[Math.floor(Math.random() * (starColors.length - 2))].color;
+
+        star.style.left = leftPosition + '%';
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.background = color;
+        star.style.animationDuration = duration + 's';
+        star.style.animationDelay = delay + 's';
+        star.style.boxShadow = `0 0 ${size * 3}px ${color}`;
+
+        starfield.appendChild(star);
+        
+        setTimeout(() => {
+            star.remove();
+        }, (duration + delay) * 1000);
+    }
+
+    const glowStarCount = Math.random() * 5 + 8;
+    for (let i = 0; i < glowStarCount; i++) {
+        createGlowStar();
+    }
+
+    const smallStarCount = Math.random() * 60 + 100;
+    for (let i = 0; i < smallStarCount; i++) {
+        createSmallStar();
+    }
+
+    setInterval(createFallingStar, 1500 + Math.random() * 1000);
+
+    for (let i = 0; i < 5; i++) {
+        setTimeout(createFallingStar, i * 300);
+    }
+
+    // แสงตามเมาส์
+    const cursorGlow = document.getElementById('cursorGlow');
+    let glowX = window.innerWidth / 2;
+    let glowY = window.innerHeight / 2;
+    let currentX = glowX;
+    let currentY = glowY;
+
+    document.addEventListener('mousemove', (e) => {
+        glowX = e.clientX;
+        glowY = e.clientY;
+        cursorGlow.classList.add('active');
+    });
+
+    document.addEventListener('mouseleave', () => {
+        cursorGlow.classList.remove('active');
+    });
+
+    function animateGlow() {
+        currentX += (glowX - currentX) * 0.12;
+        currentY += (glowY - currentY) * 0.12;
+        cursorGlow.style.transform = `translate(${currentX}px, ${currentY}px) translate(-50%, -50%)`;
+        requestAnimationFrame(animateGlow);
+    }
+    animateGlow();
+</script>
+ 
+</body>
+</html>
